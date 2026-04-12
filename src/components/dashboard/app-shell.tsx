@@ -1,0 +1,76 @@
+"use client";
+
+import { Activity, Building2, History, LayoutDashboard, Network } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
+
+const navItems = [
+  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/customers", label: "Customers", icon: Building2 },
+  { href: "/integrations", label: "Integrations", icon: Network },
+  { href: "/logs", label: "Logs", icon: History },
+  { href: "/sync", label: "Sync Status", icon: Activity },
+];
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+
+  return (
+    <div className="min-h-screen bg-background">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 border-r bg-white lg:block">
+        <div className="flex h-16 items-center border-b px-6">
+          <div>
+            <p className="text-lg font-semibold">DaBiSync</p>
+            <p className="text-xs text-muted-foreground">Data integration control</p>
+          </div>
+        </div>
+        <nav className="space-y-1 p-4">
+          {navItems.map((item) => {
+            const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+                  active && "bg-secondary text-foreground",
+                )}
+              >
+                <Icon className="h-4 w-4" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </aside>
+
+      <div className="lg:pl-64">
+        <header className="sticky top-0 z-10 border-b bg-white/95 backdrop-blur">
+          <div className="flex min-h-16 flex-col gap-3 px-4 py-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-primary">Operations dashboard</p>
+                <h1 className="text-xl font-semibold">DaBiSync Web</h1>
+              </div>
+              <div className="hidden rounded-md border px-3 py-2 text-xs text-muted-foreground sm:block">
+                API: {process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1"}
+              </div>
+            </div>
+            <nav className="flex gap-2 overflow-x-auto lg:hidden">
+              {navItems.map((item) => (
+                <Link key={item.href} href={item.href} className="whitespace-nowrap rounded-md border px-3 py-2 text-sm">
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </header>
+        <main className="px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+      </div>
+    </div>
+  );
+}

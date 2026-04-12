@@ -1,0 +1,27 @@
+import { Button } from "./button";
+
+export function LoadingState({ label = "Loading data..." }: { label?: string }) {
+  return <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">{label}</div>;
+}
+
+export function EmptyState({ title, message }: { title: string; message: string }) {
+  return (
+    <div className="rounded-lg border border-dashed p-8 text-center">
+      <p className="font-medium">{title}</p>
+      <p className="mt-2 text-sm text-muted-foreground">{message}</p>
+    </div>
+  );
+}
+
+export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <div className="rounded-lg border border-red-200 bg-red-50 p-5 text-sm text-red-900">
+      <p>{message}</p>
+      {onRetry ? (
+        <Button className="mt-4" variant="outline" size="sm" onClick={onRetry}>
+          Try again
+        </Button>
+      ) : null}
+    </div>
+  );
+}
