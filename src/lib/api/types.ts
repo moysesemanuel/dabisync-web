@@ -29,8 +29,10 @@ export type Integration = {
 export type IntegrationLog = {
   id: string;
   customerId?: string | null;
+  customer?: Customer | null;
   customerName?: string | null;
   integrationId?: string | null;
+  integration?: Integration | null;
   integrationName?: string | null;
   status: SyncStatusValue;
   message?: string | null;
@@ -41,11 +43,14 @@ export type IntegrationLog = {
 export type CustomerSyncStatus = {
   id: string;
   customerId: string;
+  customer?: Customer | null;
   customerName?: string | null;
   integrationId?: string | null;
+  integration?: Integration | null;
   integrationName?: string | null;
   status: SyncStatusValue;
   lastSyncedAt?: string | null;
+  lastError?: string | null;
   errorMessage?: string | null;
 };
 

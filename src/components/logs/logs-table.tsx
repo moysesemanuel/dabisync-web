@@ -35,8 +35,10 @@ export function LogsTable() {
             {query.data.map((log) => (
               <tr key={log.id} className="border-b last:border-0">
                 <td className="px-4 py-3 text-muted-foreground">{formatDate(log.createdAt)}</td>
-                <td className="px-4 py-3 font-medium">{log.customerName ?? log.customerId ?? "Not set"}</td>
-                <td className="px-4 py-3 text-muted-foreground">{log.integrationName ?? log.integrationId ?? "All integrations"}</td>
+                <td className="px-4 py-3 font-medium">{log.customerName ?? log.customer?.name ?? log.customerId ?? "Not set"}</td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  {log.integrationName ?? log.integration?.name ?? log.integrationId ?? "All integrations"}
+                </td>
                 <td className="px-4 py-3">
                   <StatusBadge status={log.status} />
                 </td>

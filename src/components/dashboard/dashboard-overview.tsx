@@ -19,11 +19,11 @@ export function DashboardOverview() {
   const query = useQuery({
     queryKey: ["dashboard-summary"],
     queryFn: async () => {
-      const [customers, integrations, statuses] = await Promise.all([
+      const [customers, integrations] = await Promise.all([
         api.listCustomers(),
         api.listIntegrations(),
-        api.listSyncStatuses(),
       ]);
+      const statuses = await api.listAllSyncStatuses(customers);
 
       return {
         customers: customers.length,

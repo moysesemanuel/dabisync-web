@@ -90,9 +90,13 @@ export const api = {
   async listIntegrationLogs() {
     return normalizeList<IntegrationLog>(await request<unknown>("/integration-logs"));
   },
-  async listSyncStatuses(customerId?: string) {
-    const query = customerId ? `?customerId=${encodeURIComponent(customerId)}` : "";
-    return normalizeList<CustomerSyncStatus>(await request<unknown>(`/sync/status${query}`));
+  async listSyncStatuses(customerId: string) {
+    return normalizeList<CustomerSyncStatus>(await request<unknown>(`/sync/customers/${customerId}/status`));
+  },
+  async listAllSyncStatuses(customers?: Customer[]) {
+    const customerList = customers ?? (await this.listCustomers());
+    const statuses = await Promise.all(customerList.map((customer) => this.listSyncStatuses(customer.id)));
+    return statuses.flat();
   },
   async syncCustomer(customerId: string) {
     return request<void>(`/sync/customers/${customerId}`, { method: "POST" });
@@ -102,7 +106,7 @@ export const api = {
       method: "POST",
     });
   },
-  async reprocessSync(status?: "PENDING" | "FAILED") {
-    return request<void>("/sync/reprocess", { method: "POST", body: { status } });
+  async reprocessSyncStatus(statusId: string) {
+    return request<void>(`/sync/${statusId}/reprocess`, { method: "POST" });
   },
 };

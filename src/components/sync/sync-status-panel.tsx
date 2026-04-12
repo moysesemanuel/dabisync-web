@@ -21,7 +21,8 @@ export function SyncStatusPanel() {
   const integrations = useQuery({ queryKey: ["integrations"], queryFn: api.listIntegrations });
   const statuses = useQuery({
     queryKey: ["sync-statuses", customerId],
-    queryFn: () => api.listSyncStatuses(customerId || undefined),
+    queryFn: () => (customerId ? api.listSyncStatuses(customerId) : api.listAllSyncStatuses(customers.data ?? [])),
+    enabled: customers.isSuccess,
   });
 
   const selectedCustomer = useMemo(
@@ -49,7 +50,10 @@ export function SyncStatusPanel() {
   });
 
   const reprocess = useMutation({
-    mutationFn: api.reprocessSync,
+    mutationFn: async (status: "PENDING" | "FAILED") => {
+      const matchingStatuses = statuses.data?.filter((item) => item.status === status) ?? [];
+      await Promise.all(matchingStatuses.map((item) => api.reprocessSyncStatus(item.id)));
+    },
     onSuccess: invalidateSyncData,
   });
 
@@ -134,13 +138,15 @@ export function SyncStatusPanel() {
               <tbody>
                 {statuses.data.map((status) => (
                   <tr key={status.id} className="border-b last:border-0">
-                    <td className="px-4 py-3 font-medium">{status.customerName ?? status.customerId}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{status.integrationName ?? status.integrationId ?? "All integrations"}</td>
+                    <td className="px-4 py-3 font-medium">{status.customerName ?? status.customer?.name ?? status.customerId}</td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {status.integrationName ?? status.integration?.name ?? status.integrationId ?? "All integrations"}
+                    </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={status.status} />
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">{formatDate(status.lastSyncedAt)}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{status.errorMessage ?? "None"}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{status.errorMessage ?? status.lastError ?? "None"}</td>
                   </tr>
                 ))}
               </tbody>
