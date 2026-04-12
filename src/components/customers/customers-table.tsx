@@ -9,8 +9,10 @@ import { StatusBadge } from "@/components/ui/badge";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/state";
 import { api } from "@/lib/api/client";
 import type { Customer } from "@/lib/api/types";
+import { useI18n } from "@/lib/i18n";
 
 export function CustomersTable() {
+  const { t } = useI18n();
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ["customers"], queryFn: api.listCustomers });
 
@@ -24,9 +26,9 @@ export function CustomersTable() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["sync-statuses"] }),
   });
 
-  if (query.isLoading) return <LoadingState label="Loading customers..." />;
-  if (query.isError) return <ErrorState message="Could not load customers." onRetry={() => query.refetch()} />;
-  if (!query.data?.length) return <EmptyState title="No customers found" message="Create the first customer to start syncing data." />;
+  if (query.isLoading) return <LoadingState label={t("loadingCustomers")} />;
+  if (query.isError) return <ErrorState message={t("couldNotLoadCustomers")} onRetry={() => query.refetch()} />;
+  if (!query.data?.length) return <EmptyState title={t("noCustomers")} message={t("noCustomersMessage")} />;
 
   return (
     <div className="overflow-hidden rounded-lg border bg-white">
@@ -34,19 +36,19 @@ export function CustomersTable() {
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="border-b bg-secondary text-muted-foreground">
             <tr>
-              <th className="px-4 py-3 font-medium">Customer</th>
-              <th className="px-4 py-3 font-medium">Email</th>
-              <th className="px-4 py-3 font-medium">External ID</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 text-right font-medium">Actions</th>
+              <th className="px-4 py-3 font-medium">{t("customers")}</th>
+              <th className="px-4 py-3 font-medium">{t("email")}</th>
+              <th className="px-4 py-3 font-medium">{t("externalId")}</th>
+              <th className="px-4 py-3 font-medium">{t("status")}</th>
+              <th className="px-4 py-3 text-right font-medium">{t("actions")}</th>
             </tr>
           </thead>
           <tbody>
             {query.data.map((customer: Customer) => (
               <tr key={customer.id} className="border-b last:border-0">
                 <td className="px-4 py-3 font-medium">{customer.name}</td>
-                <td className="px-4 py-3 text-muted-foreground">{customer.email ?? "Not set"}</td>
-                <td className="px-4 py-3 text-muted-foreground">{customer.externalId ?? "Not set"}</td>
+                <td className="px-4 py-3 text-muted-foreground">{customer.email ?? t("notSet")}</td>
+                <td className="px-4 py-3 text-muted-foreground">{customer.externalId ?? t("notSet")}</td>
                 <td className="px-4 py-3">
                   <StatusBadge status={customer.deletedAt ? "DELETED" : customer.status ?? "ACTIVE"} />
                 </td>
@@ -54,10 +56,10 @@ export function CustomersTable() {
                   <div className="flex justify-end gap-2">
                     <Button size="sm" variant="outline" onClick={() => syncMutation.mutate(customer.id)} disabled={syncMutation.isPending}>
                       <RefreshCw className="mr-2 h-4 w-4" />
-                      Sync all
+                      {t("syncAll")}
                     </Button>
                     <Button size="sm" variant="secondary" asChild>
-                      <Link href={`/customers/${customer.id}/edit`}>Edit</Link>
+                      <Link href={`/customers/${customer.id}/edit`}>{t("edit")}</Link>
                     </Button>
                     <Button
                       size="sm"

@@ -1,6 +1,9 @@
+"use client";
+
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva("inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold", {
@@ -24,9 +27,22 @@ export function Badge({ className, variant, ...props }: BadgeProps) {
 }
 
 export function StatusBadge({ status }: { status?: string | null }) {
+  const { t } = useI18n();
   const normalized = status?.toUpperCase();
   const variant =
     normalized === "SUCCESS" ? "success" : normalized === "FAILED" ? "failed" : normalized === "PENDING" ? "pending" : "default";
+  const label =
+    normalized === "SUCCESS"
+      ? t("success").toUpperCase()
+      : normalized === "FAILED"
+        ? t("failed").toUpperCase()
+        : normalized === "PENDING"
+          ? t("pending").toUpperCase()
+          : normalized === "ACTIVE"
+            ? t("active")
+            : normalized === "DELETED"
+              ? t("deleted")
+              : t("unknown");
 
-  return <Badge variant={variant}>{normalized ?? "UNKNOWN"}</Badge>;
+  return <Badge variant={variant}>{label}</Badge>;
 }

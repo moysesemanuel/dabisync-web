@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 import { AppShell } from "@/components/dashboard/app-shell";
+import { I18nProvider } from "@/lib/i18n";
 import { QueryProvider } from "@/lib/query/provider";
 
 export const metadata: Metadata = {
@@ -14,7 +15,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en">
       <body>
         <QueryProvider>
-          <AppShell>{children}</AppShell>
+          <I18nProvider>
+            <AppShell>{children}</AppShell>
+          </I18nProvider>
         </QueryProvider>
       </body>
     </html>
