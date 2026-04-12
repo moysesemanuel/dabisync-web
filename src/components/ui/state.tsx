@@ -13,10 +13,11 @@ export function EmptyState({ title, message }: { title: string; message: string 
   );
 }
 
-export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+export function ErrorState({ message, detail, onRetry }: { message: string; detail?: string; onRetry?: () => void }) {
   return (
     <div className="rounded-lg border border-red-200 bg-red-50 p-5 text-sm text-red-900">
       <p>{message}</p>
+      {detail ? <p className="mt-2 text-red-800">{detail}</p> : null}
       {onRetry ? (
         <Button className="mt-4" variant="outline" size="sm" onClick={onRetry}>
           Try again

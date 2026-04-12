@@ -8,6 +8,15 @@ import type {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
 
+export function getApiBaseUrl() {
+  return API_URL;
+}
+
+export function getErrorMessage(error: unknown) {
+  if (error instanceof Error) return error.message;
+  return "Unknown error";
+}
+
 type RequestOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
 };

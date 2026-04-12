@@ -5,7 +5,7 @@ import { Activity, Building2, CheckCircle2, Clock3, Network, XCircle } from "luc
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/state";
-import { api } from "@/lib/api/client";
+import { api, getApiBaseUrl, getErrorMessage } from "@/lib/api/client";
 
 const cards = [
   { key: "customers", label: "Customers", icon: Building2 },
@@ -36,7 +36,15 @@ export function DashboardOverview() {
   });
 
   if (query.isLoading) return <LoadingState label="Loading dashboard summary..." />;
-  if (query.isError) return <ErrorState message="Could not load dashboard data." onRetry={() => query.refetch()} />;
+  if (query.isError) {
+    return (
+      <ErrorState
+        message="Could not load dashboard data."
+        detail={`API: ${getApiBaseUrl()}. Error: ${getErrorMessage(query.error)}.`}
+        onRetry={() => query.refetch()}
+      />
+    );
+  }
   if (!query.data) return <EmptyState title="No data yet" message="Create customers and run sync operations to populate the dashboard." />;
 
   return (
