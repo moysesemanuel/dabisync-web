@@ -4,7 +4,10 @@ export type Customer = {
   id: string;
   name: string;
   email?: string | null;
-  externalId?: string | null;
+  phone?: string | null;
+  document?: string | null;
+  companyName?: string | null;
+  isActive?: boolean | null;
   status?: string | null;
   deletedAt?: string | null;
   createdAt?: string | null;
@@ -13,8 +16,10 @@ export type Customer = {
 
 export type CustomerPayload = {
   name: string;
-  email?: string;
-  externalId?: string;
+  email: string;
+  phone?: string;
+  document?: string;
+  companyName?: string;
 };
 
 export type Integration = {

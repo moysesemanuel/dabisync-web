@@ -22,7 +22,9 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
     defaultValues: {
       name: customer?.name ?? "",
       email: customer?.email ?? "",
-      externalId: customer?.externalId ?? "",
+      phone: customer?.phone ?? "",
+      document: customer?.document ?? "",
+      companyName: customer?.companyName ?? "",
     },
   });
 
@@ -30,8 +32,10 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
     mutationFn: (values: CustomerFormValues) => {
       const payload = {
         name: values.name,
-        email: values.email || undefined,
-        externalId: values.externalId || undefined,
+        email: values.email,
+        phone: values.phone || undefined,
+        document: values.document || undefined,
+        companyName: values.companyName || undefined,
       };
       return customer ? api.updateCustomer(customer.id, payload) : api.createCustomer(payload);
     },
@@ -57,9 +61,21 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="externalId">{t("externalId")}</Label>
-        <Input id="externalId" placeholder="crm_001" {...form.register("externalId")} />
-        {form.formState.errors.externalId ? <p className="text-sm text-red-700">{form.formState.errors.externalId.message}</p> : null}
+        <Label htmlFor="phone">{t("phone")}</Label>
+        <Input id="phone" placeholder="+1 415 555 0123" {...form.register("phone")} />
+        {form.formState.errors.phone ? <p className="text-sm text-red-700">{form.formState.errors.phone.message}</p> : null}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="document">{t("documentLabel")}</Label>
+        <Input id="document" placeholder="US-123456789" {...form.register("document")} />
+        {form.formState.errors.document ? <p className="text-sm text-red-700">{form.formState.errors.document.message}</p> : null}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="companyName">{t("companyName")}</Label>
+        <Input id="companyName" placeholder="Acme Inc." {...form.register("companyName")} />
+        {form.formState.errors.companyName ? <p className="text-sm text-red-700">{form.formState.errors.companyName.message}</p> : null}
       </div>
 
       {mutation.isError ? <p className="text-sm text-red-700">{t("saveCustomerError")}</p> : null}

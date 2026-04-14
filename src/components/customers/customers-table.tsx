@@ -33,12 +33,13 @@ export function CustomersTable() {
   return (
     <div className="overflow-hidden rounded-lg border bg-white">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-left text-sm">
+        <table className="w-full min-w-[860px] text-left text-sm">
           <thead className="border-b bg-secondary text-muted-foreground">
             <tr>
               <th className="px-4 py-3 font-medium">{t("customers")}</th>
               <th className="px-4 py-3 font-medium">{t("email")}</th>
-              <th className="px-4 py-3 font-medium">{t("externalId")}</th>
+              <th className="px-4 py-3 font-medium">{t("companyName")}</th>
+              <th className="px-4 py-3 font-medium">{t("documentLabel")}</th>
               <th className="px-4 py-3 font-medium">{t("status")}</th>
               <th className="px-4 py-3 text-right font-medium">{t("actions")}</th>
             </tr>
@@ -48,7 +49,8 @@ export function CustomersTable() {
               <tr key={customer.id} className="border-b last:border-0">
                 <td className="px-4 py-3 font-medium">{customer.name}</td>
                 <td className="px-4 py-3 text-muted-foreground">{customer.email ?? t("notSet")}</td>
-                <td className="px-4 py-3 text-muted-foreground">{customer.externalId ?? t("notSet")}</td>
+                <td className="px-4 py-3 text-muted-foreground">{customer.companyName ?? t("notSet")}</td>
+                <td className="px-4 py-3 text-muted-foreground">{customer.document ?? t("notSet")}</td>
                 <td className="px-4 py-3">
                   <StatusBadge status={customer.deletedAt ? "DELETED" : customer.status ?? "ACTIVE"} />
                 </td>
