@@ -46,6 +46,8 @@ NEXT_PUBLIC_API_URL=http://localhost:3001/api/v1
 - Dashboard summary for customers, integrations and sync status health
 - Customers list, create, edit and soft delete actions
 - Integrations list
+- Platform courses list and sandbox course sync
+- Identity course enrollment create, list, sync and reprocess actions
 - Integration logs
 - Sync status by customer
 - Sync customer with all integrations
@@ -57,6 +59,14 @@ NEXT_PUBLIC_API_URL=http://localhost:3001/api/v1
 ## API Layer
 
 All backend calls are centralized in `src/lib/api/client.ts`. If the backend Swagger uses different route names, update that file without changing the UI pages.
+
+The frontend uses:
+
+```bash
+NEXT_PUBLIC_API_URL=http://localhost:3001/api/v1
+```
+
+The courses/enrollments area consumes the API routes for identities, platforms, platform courses, course enrollments and enrollment sync.
 
 ## Scripts
 

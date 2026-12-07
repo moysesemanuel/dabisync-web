@@ -1,9 +1,12 @@
 import type {
+  CourseEnrollment,
+  CourseEnrollmentPayload,
   Customer,
   CustomerPayload,
   CustomerSyncStatus,
   Integration,
   IntegrationLog,
+  PlatformCourse,
 } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
@@ -13,6 +16,7 @@ export function getApiBaseUrl() {
 }
 
 export function getErrorMessage(error: unknown) {
+  if (error instanceof ApiError) return `${error.message} (${error.path})`;
   if (error instanceof Error) return error.message;
   return "Unknown error";
 }
@@ -23,11 +27,13 @@ type RequestOptions = Omit<RequestInit, "body"> & {
 
 export class ApiError extends Error {
   status: number;
+  path: string;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, path: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.path = path;
   }
 }
 
@@ -61,7 +67,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     } catch {
       message = fallback;
     }
-    throw new ApiError(message, response.status);
+    throw new ApiError(message, response.status, path);
   }
 
   if (response.status === 204) return undefined as T;
@@ -71,6 +77,9 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 export const api = {
   async listCustomers() {
     return normalizeList<Customer>(await request<unknown>("/customers"));
+  },
+  async listIdentities() {
+    return normalizeList<Customer>(await request<unknown>("/identities"));
   },
   async getCustomer(id: string) {
     return request<Customer>(`/customers/${id}`);
@@ -87,16 +96,39 @@ export const api = {
   async listIntegrations() {
     return normalizeList<Integration>(await request<unknown>("/integrations"));
   },
+  async listPlatforms() {
+    return normalizeList<Integration>(await request<unknown>("/platforms"));
+  },
   async listIntegrationLogs() {
     return normalizeList<IntegrationLog>(await request<unknown>("/integration-logs"));
+  },
+  async listPlatformCourses(platformId?: string) {
+    const query = platformId ? `?platformId=${encodeURIComponent(platformId)}` : "";
+    return normalizeList<PlatformCourse>(await request<unknown>(`/platform-courses${query}`));
+  },
+  async syncPlatformCourses(platformId: string) {
+    return request<PlatformCourse[]>(`/platform-courses/platforms/${platformId}/sync`, { method: "POST" });
+  },
+  async listCourseEnrollments(identityId?: string) {
+    const query = identityId ? `?identityId=${encodeURIComponent(identityId)}` : "";
+    return normalizeList<CourseEnrollment>(await request<unknown>(`/course-enrollments${query}`));
+  },
+  async createCourseEnrollment(payload: CourseEnrollmentPayload) {
+    return request<CourseEnrollment>("/course-enrollments", { method: "POST", body: payload });
+  },
+  async syncCourseEnrollment(enrollmentId: string) {
+    return request<CourseEnrollment>(`/sync/enrollments/${enrollmentId}`, { method: "POST" });
+  },
+  async reprocessCourseEnrollment(enrollmentId: string) {
+    return request<CourseEnrollment>(`/sync/enrollments/${enrollmentId}/reprocess`, { method: "POST" });
   },
   async listSyncStatuses(customerId: string) {
     return normalizeList<CustomerSyncStatus>(await request<unknown>(`/sync/customers/${customerId}/status`));
   },
   async listAllSyncStatuses(customers?: Customer[]) {
     const customerList = customers ?? (await this.listCustomers());
-    const statuses = await Promise.all(customerList.map((customer) => this.listSyncStatuses(customer.id)));
-    return statuses.flat();
+    const statuses = await Promise.allSettled(customerList.map((customer) => this.listSyncStatuses(customer.id)));
+    return statuses.flatMap((result) => (result.status === "fulfilled" ? result.value : []));
   },
   async syncCustomer(customerId: string) {
     return request<void>(`/sync/customers/${customerId}`, { method: "POST" });

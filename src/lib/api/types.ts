@@ -31,6 +31,48 @@ export type Integration = {
   createdAt?: string | null;
 };
 
+export type PlatformCourse = {
+  id: string;
+  integrationId: string;
+  integration?: Integration | null;
+  externalCourseId: string;
+  shortName?: string | null;
+  fullName: string;
+  category?: string | null;
+  school?: string | null;
+  schoolClass?: string | null;
+  isActive?: boolean | null;
+  metadata?: Record<string, unknown> | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type CourseEnrollment = {
+  id: string;
+  customerId: string;
+  customer?: Customer | null;
+  integrationId: string;
+  integration?: Integration | null;
+  platformCourseId: string;
+  platformCourse?: PlatformCourse | null;
+  role: string;
+  externalUserId?: string | null;
+  externalCourseId?: string | null;
+  status: SyncStatusValue;
+  lastSyncedAt?: string | null;
+  lastError?: string | null;
+  retryCount?: number | null;
+  metadata?: Record<string, unknown> | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type CourseEnrollmentPayload = {
+  identityId: string;
+  platformCourseId: string;
+  role?: string;
+};
+
 export type IntegrationLog = {
   id: string;
   customerId?: string | null;
